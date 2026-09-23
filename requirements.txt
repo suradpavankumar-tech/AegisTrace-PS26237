@@ -1,0 +1,10 @@
+pqcrypto==1.0.0
+cryptography==50.0.1
+fastapi==0.141.1
+uvicorn==0.52.4
+python-multipart==0.0.32
+PyMuPDF==1.28.2
+Pillow==12.3.0
+numpy==2.5.3
+
+reportlab

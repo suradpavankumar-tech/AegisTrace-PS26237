@@ -1,0 +1,30 @@
+# Python
+.venv/
+venv/
+venv312/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Runtime state and generated data
+state/
+work/
+outputs/
+
+# Testing / tooling
+.pytest_cache/
+
+# Logs
+*.log
+
+# Node
+node_modules/
+
+# Git
+.git/

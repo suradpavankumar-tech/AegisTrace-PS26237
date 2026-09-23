@@ -1,0 +1,25 @@
+﻿__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+.venv/
+venv/
+venv312/
+
+.git/
+.gitignore
+.pytest_cache/
+
+.env
+.env.*
+!.env.example
+
+*.log
+
+node_modules/
+
+# Runtime / persistent data
+state/
+work/
+outputs/

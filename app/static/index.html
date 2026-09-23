@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AegisTrace — Offline forensic decryption</title>
+  <style>
+    :root { --ink:#e9f1ff; --muted:#9cafc7; --line:#263952; --panel:#101c2e; --canvas:#08111f; --cyan:#55dcff; --lime:#8af5c4; --amber:#ffce71; --danger:#ff8585; }
+    * { box-sizing:border-box; } body { margin:0; color:var(--ink); background:radial-gradient(circle at 75% -10%, #183d61 0, transparent 35%),var(--canvas); font:15px/1.5 Inter, ui-sans-serif, system-ui, sans-serif; }
+    header { max-width:1180px; margin:auto; padding:36px 28px 24px; display:flex; align-items:flex-start; justify-content:space-between; gap:20px; }
+    h1 { margin:0; font-size:33px; letter-spacing:-1.2px; } h1 span { color:var(--cyan); } h2 { margin:0 0 7px; font-size:18px; } p { margin:0; color:var(--muted); }
+    .eyebrow { color:var(--lime); font-size:12px; font-weight:800; letter-spacing:1.4px; text-transform:uppercase; margin-bottom:7px; }
+    .status { border:1px solid #356d70; color:var(--lime); background:#102b2b; border-radius:999px; padding:8px 12px; white-space:nowrap; font-weight:700; }
+    main { max-width:1180px; margin:auto; padding:0 28px 42px; }
+    .metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:4px 0 20px; }
+    .metric,.card { border:1px solid var(--line); background:linear-gradient(145deg,#13233a,#0d1727); box-shadow:0 12px 32px #02071044; border-radius:16px; }
+    .metric { padding:16px; } .metric strong { display:block; font-size:24px; color:var(--cyan); } .metric span { color:var(--muted); font-size:13px; }
+    .workflow { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }.card { padding:20px; position:relative; overflow:hidden; }.num { color:var(--cyan); font:800 12px ui-monospace,monospace; }
+    .card::after { content:""; width:90px; height:90px; position:absolute; right:-35px; top:-35px; border-radius:50%; background:#3dc8ed0e; }
+    form { display:grid; gap:11px; margin-top:16px; } label { color:#c9d7e8; font-size:13px; font-weight:700; } input,select,button { width:100%; border-radius:9px; font:inherit; } input,select { padding:10px 11px; color:var(--ink); border:1px solid #334b68; background:#091525; } select[multiple] { min-height:88px; } button { cursor:pointer; padding:11px 13px; font-weight:800; color:#06111c; background:linear-gradient(90deg,var(--cyan),#87e8ff); border:0; } button.secondary { background:transparent; border:1px solid #42769a; color:var(--cyan); } button:hover { filter:brightness(1.08); }
+    .console { margin-top:17px; border:1px solid var(--line); background:#060d18; border-radius:16px; overflow:hidden; }.console-head { padding:11px 14px; color:var(--muted); font-size:12px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; }.console pre { margin:0; padding:16px; min-height:140px; overflow:auto; color:#c9d7e8; font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace; }
+    .result { margin-top:10px; padding:10px; color:var(--lime); border-left:2px solid var(--lime); background:#0c29261c; font-size:13px; } a { color:var(--cyan); font-weight:800; }
+    .note { margin-top:17px; color:var(--muted); font-size:12px; }.note b { color:var(--amber); }
+    @media (max-width:720px) { header { padding:24px 18px 18px; } h1 { font-size:27px; }.metrics,.workflow { grid-template-columns:1fr; } main { padding:0 18px 26px; } header { flex-direction:column; }.status { align-self:flex-start; } }
+  
+  .security-alert {
+    margin-top: 14px;
+    padding: 16px 18px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.12);
+    line-height: 1.5;
+}
+
+.security-alert-title {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    margin-bottom: 12px;
+}
+
+.security-alert p {
+    margin: 10px 0;
+}
+
+.security-alert small {
+    opacity: 0.75;
+    word-break: break-word;
+}
+
+.security-alert-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.security-alert-grid div {
+    padding: 10px;
+    border-radius: 8px;
+    background: rgba(0,0,0,0.14);
+}
+
+.security-alert-grid span {
+    display: block;
+    font-size: 11px;
+    opacity: 0.7;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.security-alert-grid strong {
+    display: block;
+    margin-top: 4px;
+}
+
+.security-alert.danger {
+    border-color: rgba(255, 80, 80, 0.55);
+    background: rgba(120, 20, 20, 0.18);
+}
+
+.security-alert.warning {
+    border-color: rgba(255, 190, 70, 0.55);
+    background: rgba(120, 80, 20, 0.18);
+}
+
+@media (max-width: 700px) {
+    .security-alert-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+  </style>
+  
+</head>
+<body>
+  <header>
+    <div><div class="eyebrow">Air-gapped forensic attribution</div><h1>Aegis<span>Trace</span></h1><p>Decrypt once. Fingerprint invisibly. Prove cryptographically.</p></div>
+    <div class="status">● OFFLINE MODE</div>
+  </header>
+  <main>
+    <section class="metrics">
+      <div class="metric"><strong id="ledgerBlocks">0</strong><span>immutable ledger blocks</span></div>
+      <div class="metric"><strong>3 / 4</strong><span>ML-DSA validator quorum</span></div>
+      <div class="metric"><strong>ML-KEM-768</strong><span>post-quantum key encapsulation</span></div>
+    </section>
+
+    <section class="workflow">
+      <article class="card">
+        <div class="num">01 / ENROL</div><h2>Initialize trusted identities</h2><p>Create sender and recipient keys only on this offline device.</p>
+        <form id="bootstrapForm"><button type="submit" class="secondary">Initialize sender, Alice, and Bob</button></form>
+        <div id="identityResult"></div>
+      </article>
+      <article class="card">
+        <div class="num">02 / SEAL</div><h2>Broadcast-encrypt a PDF</h2><p>One AES-encrypted payload, with an ML-KEM envelope per recipient.</p>
+        <form id="sealForm"><label>Source PDF<input name="document" type="file" accept=".pdf" required></label><label>Sender<select id="sender" name="sender" required></select></label><label>Recipients<select id="recipients" multiple required></select></label><button type="submit">Create encrypted package</button></form>
+        <div id="sealResult"></div>
+      </article>
+      <article class="card">
+        <div class="num">03 / DECRYPT + COMMIT</div><h2>Issue a unique copy</h2><p>The recipient signs the event; the watermarked artifact is prepared first, then the ledger quorum commits the evidence before output is released.</p>
+        <form id="decryptForm"><label>Encrypted .atrace.json package<input name="package" type="file" accept=".json" required></label><label>Recipient<select id="recipient" name="recipient" required></select></label><button type="submit">Decrypt and fingerprint</button></form>
+        <div id="decryptResult"></div>
+      </article>
+      <article class="card">
+        <div class="num">04 / INVESTIGATE</div><h2>Attribute a leaked copy</h2><p>Extract the blind watermark and verify both recipient and ledger signatures.</p>
+        <form id="investigateForm"><label>Suspected leaked PDF<input name="leaked_file" type="file" accept=".pdf" required></label><button type="submit">Extract and verify evidence</button></form>
+        <div id="investigateResult"></div>
+      </article>
+    </section>
+
+    <section class="console"><div class="console-head"><span>VERIFICATION CONSOLE</span><span id="verification">Waiting for a workflow event</span></div><pre id="log">AegisTrace is ready. Initialize identities to begin.</pre></section>
+    <p class="note"><b>Prototype scope:</b> PDF-first, local single-machine simulation of four independent validator nodes. The package, signing, encryption, watermark extraction, and signature verification work without internet access. Production deployment places validators and protected recipient keys on separate air-gapped hosts.</p>
+  </main>
+  <script>
+    const log = document.querySelector('#log');
+    const identities = { sender: document.querySelector('#sender'), recipients: document.querySelector('#recipients'), recipient: document.querySelector('#recipient') };
+    function write(value, label='Verification updated') { log.textContent = JSON.stringify(value, null, 2); document.querySelector('#verification').textContent = label; }
+    function show(target, html) { document.querySelector(target).innerHTML = '<div class="result">' + html + '</div>'; }
+    async function request(url, options={}) { const response = await fetch(url, options); const text = await response.text();
+
+let data;
+
+try {
+    data = JSON.parse(text);
+} catch {
+    throw new Error(
+        `Server returned non-JSON response (${response.status}): ${text}`
+    );
+} if (!response.ok) throw new Error(
+    typeof data.detail === 'string'
+        ? data.detail
+        : JSON.stringify(data)
+);  return data; }
+    async function refresh() {
+      const [dashboard, users] = await Promise.all([request('/api/dashboard'), request('/api/identities')]);
+      document.querySelector('#ledgerBlocks').textContent = dashboard.ledger.blocks;
+      const senders = users.filter(user => user.role === 'sender');
+      const recipients = users.filter(user => user.role === 'recipient');
+      identities.sender.innerHTML = senders.map(user => '<option value="' + user.id + '">' + user.displayName + '</option>').join('');
+      identities.recipients.innerHTML = recipients.map(user => '<option value="' + user.id + '">' + user.displayName + '</option>').join('');
+      identities.recipient.innerHTML = recipients.map(user => '<option value="' + user.id + '">' + user.displayName + '</option>').join('');
+    }
+    document.querySelector('#bootstrapForm').onsubmit = async event => { event.preventDefault(); try { const data = await request('/api/demo/bootstrap',{method:'POST'}); write(data, 'Identities provisioned offline'); show('#identityResult', data.message); await refresh(); } catch(error) { write({error:error.message}, 'Provisioning failed'); } };
+    document.querySelector('#sealForm').onsubmit = async event => { event.preventDefault(); try { const form = new FormData(event.target); form.set('recipients', [...identities.recipients.selectedOptions].map(option => option.value).join(',')); const data = await request('/api/packages',{method:'POST',body:form}); write(data, 'Package signed and sealed'); show('#sealResult','Encrypted package ready: <a href="' + data.downloadUrl + '">download .atrace.json</a>'); } catch(error) { write({error:error.message}, 'Sealing failed'); } };
+    document.querySelector('#decryptForm').onsubmit = async event => { event.preventDefault(); try { const data = await request('/api/decrypt',{method:'POST',body:new FormData(event.target)}); write(data, 'Recipient signature and quorum receipt verified'); show('#decryptResult','Fingerprinting complete: <a href="' + data.downloadUrl + '">download recipient PDF</a>'); await refresh(); } catch(error) { write({error:error.message}, 'Decryption failed'); } };
+    document.querySelector('#investigateForm').onsubmit = async event => {
+    event.preventDefault();
+
+    try {
+        const data = await request(
+            '/api/investigate',
+            {
+                method: 'POST',
+                body: new FormData(event.target)
+            }
+        );
+
+        write(
+            data,
+            data.match
+                ? 'Attribution evidence verified'
+                : 'No verified attribution'
+        );
+
+        if (data.match) {
+            show(
+                '#investigateResult',
+                'Attributed to <b>' +
+                data.attribution.recipientId +
+                '</b>, event <b>' +
+                data.attribution.eventId +
+                '</b>.' +
+                '<br><a href="' +
+                data.reportDownloadUrl +
+                '" target="_blank">' +
+                '📄 Download forensic evidence report' +
+                '</a>'
+            );
+        } else {
+            show(
+                '#investigateResult',
+                data.message ||
+                'No verified attribution.'
+            );
+        }
+
+    } catch (error) {
+    let detail = null;
+
+    try {
+        detail = JSON.parse(error.message);
+    } catch (_) {
+        detail = null;
+    }
+
+    const payload = detail?.detail || detail || {};
+
+    if (payload.code === 'EVIDENCE_INTEGRITY_FAILURE') {
+        write(
+            {
+                code: payload.code,
+                status: payload.status,
+                message: payload.message
+            },
+            'Evidence integrity failure'
+        );
+
+        show(
+            '#investigateResult',
+            `
+            <div class="security-alert danger">
+                <div class="security-alert-title">
+                    🚨 EVIDENCE INTEGRITY FAILURE
+                </div>
+
+                <div class="security-alert-grid">
+                    <div>
+                        <span>Ledger verification</span>
+                        <strong>✗ FAILED</strong>
+                    </div>
+
+                    <div>
+                        <span>Evidence status</span>
+                        <strong>TAMPERED / INVALID</strong>
+                    </div>
+                </div>
+
+                <p>
+                    ${payload.userMessage || 'Forensic evidence verification failed.'}
+                </p>
+
+                <small>
+                    ${payload.message || ''}
+                </small>
+            </div>
+            `
+        );
+
+        return;
+    }
+
+    if (payload.code === 'FORENSIC_MATCH_FAILURE') {
+        write(
+            payload,
+            'No verified attribution'
+        );
+
+        show(
+            '#investigateResult',
+            `
+            <div class="security-alert warning">
+                <div class="security-alert-title">
+                    ⚠️ NO VERIFIED ATTRIBUTION
+                </div>
+
+                <p>
+                    ${payload.userMessage || 'No forensic match was established.'}
+                </p>
+            </div>
+            `
+        );
+
+        return;
+    }
+
+    write(
+        payload,
+        'Investigation failed'
+    );
+
+    show(
+        '#investigateResult',
+        `
+        <div class="security-alert danger">
+            <div class="security-alert-title">
+                ❌ INVESTIGATION ERROR
+            </div>
+
+            <p>
+                ${payload.userMessage || 'The investigation could not be completed.'}
+            </p>
+        </div>
+        `
+    );
+}
+};
+    refresh().catch(error => write({error:error.message}, 'Startup check failed'));
+  </script>
+</body>
+</html>
+
