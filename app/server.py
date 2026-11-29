@@ -113,7 +113,7 @@ def seal_package(
         output = OUTPUTS / package_name
         result = core.create_package(source, sender, selected, output)
         return {**result, "downloadUrl": f"/api/outputs/{package_name}"}
-    except core.AegisError as error:
+    except Exception as error:
         raise app_error(error) from error
 
 def create_evidence_package(
@@ -321,7 +321,7 @@ def decrypt_package(
             "downloadUrl": f"/api/outputs/{output_name}",
             "watermarkToken": "Stored only in the forensic payload; use investigation to recover it.",
         }
-    except (core.AegisError, ValueError) as error:
+    except Exception as error:
         raise app_error(error) from error
 
 
@@ -428,6 +428,8 @@ def investigate_leak(leaked_file: UploadFile = File(...)) -> dict:
                 "userMessage": "The investigation could not be completed.",
             },
         ) from error
+    except Exception as error:
+        raise app_error(error) from error
 
 
 @app.get("/api/outputs/{filename}")

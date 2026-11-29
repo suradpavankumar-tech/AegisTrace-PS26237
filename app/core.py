@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+import functools
 import hashlib
 import json
 import os
@@ -116,6 +117,7 @@ def _vault_password() -> bytes:
     return b"AegisTrace-DEMO-ONLY"
 
 
+@functools.lru_cache(maxsize=1)
 def _vault_key() -> bytes:
     password = _vault_password()
     return hashlib.pbkdf2_hmac("sha256", password, VAULT_KDF_SALT, 310_000, 32)
@@ -325,6 +327,7 @@ def verify_sender_package(package: dict[str, Any]) -> None:
         raise AegisError("Sender package signature is invalid.")
 
 
+@functools.lru_cache(maxsize=1)
 def watermark_key() -> bytes:
     if WATERMARK_KEY_FILE.exists():
         return WATERMARK_KEY_FILE.read_bytes()
@@ -433,8 +436,9 @@ def watermark_pdf(plaintext: bytes, document_id: str, token: bytes, output_path:
             png_buffer = __import__("io").BytesIO()
             watermarked.save(png_buffer, format="PNG", optimize=False)
             new_page.insert_image(new_page.rect, stream=png_buffer.getvalue())
+            del pixmap, image, watermarked, png_buffer
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        output.save(output_path, garbage=4, deflate=True)
+        output.save(output_path, garbage=3, deflate=True)
     finally:
         source.close()
         output.close()
@@ -448,6 +452,7 @@ def extract_watermark(leaked_path: Path) -> dict[str, str]:
             pixmap = page.get_pixmap(matrix=pymupdf.Matrix(2, 2), alpha=False)
             image = Image.frombytes("RGB", (pixmap.width, pixmap.height), pixmap.samples)
             page_results.append(extract_page(image, page_index))
+            del pixmap, image
     finally:
         document.close()
     if not page_results:
