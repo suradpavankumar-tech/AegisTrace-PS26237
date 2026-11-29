@@ -1,18 +1,49 @@
-# AegisTrace — Hardened SIH PS 26237 Prototype
+# 🛡️ AegisTrace — Hardened SIH PS 26237 Prototype
+
+### *Cryptographic Attribution & Immutable Decryption Provenance for Multi-Recipient Encrypted Document Distribution*
 
 [![Live Demo](https://img.shields.io/badge/Render-Live%20Demo-brightgreen?logo=render&logoColor=white)](https://aegistrace-ps26237.onrender.com)
-[![API Docs](https://img.shields.io/badge/FastAPI-Swagger%20UI-009688?logo=fastapi&logoColor=white)](https://aegistrace-ps26237.onrender.com/docs)
-[![Python](https://img.shields.io/badge/Python-3.12-blue?logo=python&logoColor=white)](https://python.org)
-[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)](https://docker.com)
+[![API Documentation](https://img.shields.io/badge/Swagger%20UI-Interactive%20API-009688?logo=fastapi&logoColor=white)](https://aegistrace-ps26237.onrender.com/docs)
+[![SIH Problem Statement](https://img.shields.io/badge/SIH-PS%2026237-orange?logo=target)](https://aegistrace-ps26237.onrender.com)
+[![Post-Quantum Security](https://img.shields.io/badge/NIST%20PQC-FIPS%20203%20%2F%20204-blueviolet)](https://csrc.nist.gov/Projects/post-quantum-cryptography)
+[![Python Version](https://img.shields.io/badge/Python-3.12-blue?logo=python&logoColor=white)](https://python.org)
+[![Docker Container](https://img.shields.io/badge/Docker-Containerized-2496ED?logo=docker&logoColor=white)](https://docker.com)
 
-> 🚀 **Live Deployment**: [https://aegistrace-ps26237.onrender.com](https://aegistrace-ps26237.onrender.com)  
-> 📖 **Interactive API Documentation (Swagger)**: [https://aegistrace-ps26237.onrender.com/docs](https://aegistrace-ps26237.onrender.com/docs)
+---
 
-**Cryptographic Attribution and Immutable Decryption Provenance for Multi-Recipient Encrypted Document Distribution**
+> 🚀 **Live Production URL**: [https://aegistrace-ps26237.onrender.com](https://aegistrace-ps26237.onrender.com)  
+> 📖 **Interactive Swagger Docs**: [https://aegistrace-ps26237.onrender.com/docs](https://aegistrace-ps26237.onrender.com/docs)  
+> ⚡ **Demo Evaluation**: Click **"Initialize demo identities"** on the web UI to test zero-config post-quantum encryption and forensic tracking.
 
-AegisTrace is an offline-first prototype for PS 26237. It encrypts a PDF once with AES-256-GCM, creates an ML-KEM-768 envelope for each authorised recipient, produces a unique forensic watermark at decryption time, signs the decryption event with the recipient's ML-DSA-65 key, and commits the signed evidence to a tamper-evident ledger with a 3-of-4 validator-signature quorum.
+---
 
-## What is cryptographically real
+## 📌 Executive Summary
+
+**AegisTrace** is an offline-first, post-quantum resilient cryptographic provenance engine engineered for **Smart India Hackathon (SIH) Problem Statement 26237**. 
+
+It prevents untraceable document leaks and unauthorized distribution through four defensive pillars:
+1. **Single-Ciphertext Multi-Recipient Encryption**: Encrypts PDF documents once with **AES-256-GCM** and wraps the symmetric key into quantum-resistant **ML-KEM-768** envelopes for each recipient.
+2. **Just-In-Time Forensic Watermarking**: Injects recipient-unique invisible **DCT/QIM** watermarks during in-memory decapsulation.
+3. **Cryptographic Non-Repudiation**: Mandates recipients to sign decryption records using post-quantum **ML-DSA-65** digital signatures.
+4. **Immutable Audit Ledger**: Commits signed provenance records into a hash-chained ledger validated by a **3-of-4 validator quorum consensus**.
+
+---
+
+## 🔐 Cryptographic Architecture & Standards
+
+| Layer / Mechanism | Primitive / Algorithm | Standard / Specification | Security Property |
+| :--- | :--- | :--- | :--- |
+| **Key Encapsulation (PQC)** | `ML-KEM-768` (Kyber) | NIST FIPS 203 | Quantum-resistant asymmetric key exchange |
+| **Digital Signatures (PQC)**| `ML-DSA-65` (Dilithium)| NIST FIPS 204 | Quantum-resistant non-repudiation & attribution |
+| **Document Encryption** | `AES-256-GCM` | NIST SP 800-38D | High-throughput authenticated data confidentiality |
+| **Key Wrapping** | `AES-KW` (256-bit) | RFC 3394 / NIST SP 800-38F | Cryptographic session key wrapping |
+| **Integrity & Commitments** | `SHA3-256` | NIST FIPS 202 | Ledger commitments & watermark payload verification |
+| **Steganographic Watermark**| `DCT / QIM` | Frequency-Domain Steganography | Imperceptible forensic tracing with checksum bits |
+| **Consensus Ledger** | Hash-Chained Block Quorum | Quorum (3-of-4) | Immutable chronological proof of decryption |
+
+---
+
+## 🎯 What is Cryptographically Implemented
 
 - **ML-KEM-768** encapsulation/decapsulation through `pqcrypto`.
 - **ML-DSA-65** sender, recipient and validator signatures through `pqcrypto`.
