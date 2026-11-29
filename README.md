@@ -1,5 +1,13 @@
 # AegisTrace — Hardened SIH PS 26237 Prototype
 
+[![Live Demo](https://img.shields.io/badge/Render-Live%20Demo-brightgreen?logo=render&logoColor=white)](https://aegistrace-ps26237.onrender.com)
+[![API Docs](https://img.shields.io/badge/FastAPI-Swagger%20UI-009688?logo=fastapi&logoColor=white)](https://aegistrace-ps26237.onrender.com/docs)
+[![Python](https://img.shields.io/badge/Python-3.12-blue?logo=python&logoColor=white)](https://python.org)
+[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)](https://docker.com)
+
+> 🚀 **Live Deployment**: [https://aegistrace-ps26237.onrender.com](https://aegistrace-ps26237.onrender.com)  
+> 📖 **Interactive API Documentation (Swagger)**: [https://aegistrace-ps26237.onrender.com/docs](https://aegistrace-ps26237.onrender.com/docs)
+
 **Cryptographic Attribution and Immutable Decryption Provenance for Multi-Recipient Encrypted Document Distribution**
 
 AegisTrace is an offline-first prototype for PS 26237. It encrypts a PDF once with AES-256-GCM, creates an ML-KEM-768 envelope for each authorised recipient, produces a unique forensic watermark at decryption time, signs the decryption event with the recipient's ML-DSA-65 key, and commits the signed evidence to a tamper-evident ledger with a 3-of-4 validator-signature quorum.
