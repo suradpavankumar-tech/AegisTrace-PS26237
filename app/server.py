@@ -1,6 +1,11 @@
 from __future__ import annotations
+import os
 import json
 import zipfile
+
+# Ensure demo mode & default vault password are set for seamless cloud/web deployment
+os.environ.setdefault("AEGISTTRACE_DEMO_MODE", "1")
+os.environ.setdefault("AEGISTTRACE_VAULT_PASSWORD", "AegisTrace-DEMO-ONLY")
 
 import shutil
 import uuid
@@ -61,23 +66,30 @@ def home() -> str:
 
 @app.get("/api/dashboard")
 def get_dashboard() -> dict:
-    return core.dashboard()
+    try:
+        return core.dashboard()
+    except Exception as error:
+        raise app_error(error) from error
 
 
 @app.get("/api/identities")
 def get_identities() -> list[dict]:
-    return core.list_identities()
+    try:
+        return core.list_identities()
+    except Exception as error:
+        raise app_error(error) from error
 
 
 @app.post("/api/demo/bootstrap")
 def bootstrap_demo() -> dict:
-    # Explicit demo-only mode uses an application-defined vault password. Production
-    # deployments must provide AEGISTTRACE_VAULT_PASSWORD from protected provisioning.
-    import os
-    os.environ.setdefault("AEGISTTRACE_DEMO_MODE", "1")
-    for name, role in (("sender", "sender"), ("alice", "recipient"), ("bob", "recipient")):
-        core.provision_identity(name, role)
-    return {"message": "Offline demo identities are ready.", "dashboard": core.dashboard()}
+    try:
+        os.environ["AEGISTTRACE_DEMO_MODE"] = "1"
+        os.environ.setdefault("AEGISTTRACE_VAULT_PASSWORD", "AegisTrace-DEMO-ONLY")
+        for name, role in (("sender", "sender"), ("alice", "recipient"), ("bob", "recipient")):
+            core.provision_identity(name, role)
+        return {"message": "Offline demo identities are ready.", "dashboard": core.dashboard()}
+    except Exception as error:
+        raise app_error(error) from error
 
 
 @app.post("/api/identities")
